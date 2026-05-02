@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Queue Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ===================== LOGIN PAGE ===================== -->
+  <div id="page-login" class="page active">
+    <div class="login-bg">
+      <div class="login-card">
+        <div class="brand">
+          <div class="brand-icon">Q</div>
+          <h1>SmartQueue</h1>
+          <p>Intelligent Queue Management System</p>
+        </div>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="login-name" placeholder="Enter your name..." maxlength="40" />
+        </div>
+
+        <div class="form-group">
+          <label>Login As</label>
+          <div class="role-selector">
+            <button class="role-btn active" data-role="user" onclick="selectRole('user')">
+              <span class="role-icon">👤</span>
+              <span>User</span>
+            </button>
+            <button class="role-btn" data-role="admin" onclick="selectRole('admin')">
+              <span class="role-icon">🔧</span>
+              <span>Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="handleLogin()">Enter System →</button>
+
+        <p class="login-hint">No password required — select your role and enter</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== DASHBOARD PAGE ===================== -->
+  <div id="page-dashboard" class="page">
+
+    <!-- Nav -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon-sm">Q</div>
+        <span>SmartQueue</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <span id="nav-role-badge" class="role-badge"></span>
+          <span id="nav-username"></span>
+        </div>
+        <button class="btn btn-ghost" onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container">
+
+      <!-- Admin: Create Queue Panel -->
+      <div id="admin-create-panel" class="panel hidden">
+        <div class="panel-header">
+          <h2>Create New Queue</h2>
+          <button class="btn btn-sm btn-ghost" onclick="toggleCreatePanel()">✕</button>
+        </div>
+        <div class="panel-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Queue Name *</label>
+              <input type="text" id="new-queue-name" placeholder="e.g. Doctor Consultation" maxlength="60"/>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" id="new-queue-desc" placeholder="Brief description..." maxlength="120"/>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="createQueue()">Create Queue</button>
+        </div>
+      </div>
+
+      <!-- Dashboard Header -->
+      <div class="dash-header">
+        <div>
+          <h2 id="dash-title">All Queues</h2>
+          <p id="dash-subtitle" class="muted"></p>
+        </div>
+        <div id="admin-actions" class="hidden">
+          <button class="btn btn-primary" onclick="toggleCreatePanel()">+ New Queue</button>
+        </div>
+      </div>
+
+      <!-- Stats Bar (Admin) -->
+      <div id="admin-stats" class="stats-bar hidden">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total-queues">0</div>
+          <div class="stat-label">Total Queues</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total-users">0</div>
+          <div class="stat-label">Total In Queue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-served">0</div>
+          <div class="stat-label">Total Served</div>
+        </div>
+      </div>
+
+      <!-- Queue List -->
+      <div id="queue-list" class="queue-grid">
+        <!-- Filled by JS -->
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">📋</div>
+        <h3>No queues available</h3>
+        <p id="empty-msg">Check back later or ask an admin to create a queue.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== QUEUE DETAIL PAGE ===================== -->
+  <div id="page-queue-detail" class="page">
+
+    <nav class="navbar">
+      <div class="nav-brand">
+        <button class="btn btn-ghost btn-sm" onclick="showDashboard()">← Back</button>
+        <div class="brand-icon-sm">Q</div>
+        <span>SmartQueue</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <span id="detail-role-badge" class="role-badge"></span>
+          <span id="detail-username"></span>
+        </div>
+        <button class="btn btn-ghost" onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="container">
+
+      <!-- Queue Info Header -->
+      <div class="queue-detail-header">
+        <div>
+          <h2 id="detail-queue-name"></h2>
+          <p id="detail-queue-desc" class="muted"></p>
+        </div>
+        <div id="detail-admin-btns" class="hidden btn-group">
+          <button class="btn btn-ongoing" id="btn-ongoing" onclick="adminOngoing()">🟢 Ongoing</button>
+          <button class="btn btn-success" id="btn-done" onclick="adminNext()">✅ Done</button>
+          <button class="btn btn-warning" onclick="adminSkip()">⏭ Skip</button>
+          <button class="btn btn-danger" onclick="adminDeleteQueue()">🗑 Delete Queue</button>
+        </div>
+      </div>
+
+      <!-- Ongoing / Now Serving Banner -->
+      <div id="ongoing-banner" class="ongoing-banner hidden">
+        <div class="ongoing-pulse"></div>
+        <div class="ongoing-info">
+          <span class="ongoing-label">NOW SERVING</span>
+          <span class="ongoing-name" id="ongoing-name"></span>
+          <span class="ongoing-token" id="ongoing-token"></span>
+        </div>
+        <div class="ongoing-right">
+          <span id="ongoing-timer" class="ongoing-timer"></span>
+        </div>
+      </div>
+
+      <!-- Next Up Alert (for user who is position 1) -->
+      <div id="next-up-alert" class="next-up-alert hidden">
+        ⚡ You're next! Please be ready — the current person is being served.
+      </div>
+      <div id="user-token-card" class="token-card hidden">
+        <div class="token-header">Your Token</div>
+        <div class="token-number" id="token-number"></div>
+        <div class="token-details">
+          <div class="token-stat">
+            <span class="token-stat-num" id="token-position"></span>
+            <span class="token-stat-label">Position</span>
+          </div>
+          <div class="token-divider"></div>
+          <div class="token-stat">
+            <span class="token-stat-num" id="token-ahead"></span>
+            <span class="token-stat-label">Ahead of you</span>
+          </div>
+          <div class="token-divider"></div>
+          <div class="token-stat">
+            <span class="token-stat-num" id="token-wait"></span>
+            <span class="token-stat-label">Est. wait (min)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Join Button (shown if not in queue) -->
+      <div id="user-join-section" class="join-section hidden">
+        <button class="btn btn-primary btn-lg" onclick="joinQueue()">Join This Queue</button>
+      </div>
+
+      <!-- Queue Status Summary -->
+      <div class="queue-status-bar">
+        <div class="status-item">
+          <span class="status-num" id="detail-total">0</span>
+          <span class="status-label">In Queue</span>
+        </div>
+        <div class="status-item">
+          <span class="status-num" id="detail-served">0</span>
+          <span class="status-label">Served Today</span>
+        </div>
+        <div class="status-item">
+          <span class="status-num" id="detail-wait">0 min</span>
+          <span class="status-label">Est. Total Wait</span>
+        </div>
+      </div>
+
+      <!-- Queue Users List -->
+      <div class="queue-list-section">
+        <h3>Queue Members</h3>
+        <div id="detail-user-list" class="user-list">
+          <!-- Filled by JS -->
+        </div>
+        <div id="detail-empty" class="empty-state hidden">
+          <div class="empty-icon">🎉</div>
+          <h3>Queue is empty!</h3>
+          <p>No one is waiting right now.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

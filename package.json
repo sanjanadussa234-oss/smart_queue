@@ -1,0 +1,16 @@
+{
+  "name": "smart-queue-management-system",
+  "version": "1.0.0",
+  "description": "Smart Queue Management System with Real-Time Tracking and Intelligent Wait-Time Prediction",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "keywords": ["queue", "management", "real-time"],
+  "author": "",
+  "license": "MIT"
+}
